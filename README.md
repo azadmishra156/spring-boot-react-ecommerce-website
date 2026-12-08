@@ -12,7 +12,7 @@ A full-stack e-commerce web application. The backend is a Spring Boot REST API s
 - **Products:** browse the catalog and view product details
 - **Shopping cart:** add items and update quantities
 - **Checkout and orders:** place an order from the cart, view order history and order details
-- **Admin:** manage users and products, and view all orders
+- **Admin:** manage users and products, view all orders, and update order status (pending, processing, shipped, delivered)
 - **Tests:** unit and integration tests for controllers, services and security (JUnit 5, Mockito, Spring Boot Test)
 
 ## Tech Stack
@@ -95,7 +95,8 @@ cd backend
 | User | `GET /api/user/dashboard`, `GET /api/user/profile/{email}` | User, Admin |
 | Admin | `GET /api/admin/users`, `DELETE /api/admin/users/{id}` | Admin |
 | Admin | `GET`, `POST`, `PUT`, `DELETE /api/admin/products` | Admin |
-| Admin | `GET /api/admin/orders` | Admin |
+| Admin | `GET /api/admin/orders`, `GET /api/admin/orders/{id}` | Admin |
+| Admin | `PUT /api/admin/orders/{id}/status` (PENDING → PROCESSING → SHIPPED → DELIVERED) | Admin |
 
 ## Project Structure
 
