@@ -1,189 +1,129 @@
-# E-commerce Application - Backend
+# E-commerce Application — Spring Boot & React
 
-A full-stack e-commerce application built with Spring Boot (backend) and React (frontend).
+A full-stack e-commerce web application. The backend is a Spring Boot REST API secured with JWT and role-based access control, and the frontend is a React + TypeScript single-page app. Both run together with Docker Compose.
 
-## 🚀 Features
+<!-- Add 2-3 screenshots here: login, product page, cart/checkout.
+![Dashboard](docs/dashboard.png) -->
 
-- **User Management**: Registration, authentication, and profile management
-- **Product Catalog**: Browse products with categories and search functionality
-- **Shopping Cart**: Add, update, and remove items from cart
-- **Order Management**: Checkout process and order tracking
-- **Admin Panel**: Product and order management for administrators
-- **Security**: JWT-based authentication and authorization
+## Features
 
-## 🛠️ Technology Stack
+- **Authentication:** user registration and login with stateless JWT tokens
+- **Role-based access:** `USER` and `ADMIN` roles enforced with Spring Security (`@PreAuthorize`)
+- **Products:** browse the catalog and view product details
+- **Shopping cart:** add items and update quantities
+- **Checkout and orders:** place an order from the cart, view order history and order details
+- **Admin:** manage users and products, and view all orders
+- **Tests:** unit and integration tests for controllers, services and security (JUnit 5, Mockito, Spring Boot Test)
 
-### Backend
-- **Framework**: Spring Boot 3.4.1
-- **Database**: H2 (development), easily configurable for PostgreSQL/MySQL
-- **Security**: Spring Security with JWT
-- **ORM**: Spring Data JPA
-- **Build Tool**: Maven
-- **Testing**: JUnit 5, Mockito, Spring Boot Test
+## Tech Stack
 
-### Frontend (Planned)
-- React + Vite
-- React Router
-- Axios for API calls
+| Layer | Technology |
+|-------|------------|
+| Backend | Java 17, Spring Boot 3.4.1, Spring Security, JWT, Spring Data JPA |
+| Database | H2 for development, configurable for PostgreSQL or MySQL |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS, React Router, Axios |
+| Build and run | Maven, Docker, Docker Compose |
+| Testing | JUnit 5, Mockito, Spring Boot Test |
 
-## 📋 Prerequisites
+## Architecture
 
-- Java 17 or higher
-- Maven 3.6+
-- Node.js 16+ (for frontend)
-
-## ⚙️ Setup Instructions
-
-### 1. Clone the Repository
-
-```bash
-git clone <repository-url>
-cd EcommerceWebsite3-backend
+```
+React + TypeScript (Vite)  --Axios + JWT-->  Spring Boot REST API  -->  Spring Data JPA  -->  H2 / PostgreSQL
+        :5173                                        :8082
 ```
 
-### 2. Configure Application Properties
+The backend uses a layered structure: `controller` (REST endpoints) → `service` (business logic) → `repository` (data access), with DTOs and centralized exception handling. The frontend keeps authentication and cart state in React Context and calls the API through a service layer in `frontend/src/services`.
 
-The application requires configuration files that are not tracked in git for security reasons.
+## Getting Started
 
-#### Backend Configuration
+### Prerequisites
 
-Create `backend/src/main/resources/application.properties` from the template:
+- Java 17+ and Maven (or use the Maven wrapper)
+- Node.js 18+
+- Docker and Docker Compose (optional)
+
+### Option 1: Docker Compose
 
 ```bash
+git clone https://github.com/azadmishra156/spring-boot-react-ecommerce-website.git
+cd spring-boot-react-ecommerce-website
+
+# create the backend config from the template, then set jwt.secret
 cp backend/src/main/resources/application.properties.template backend/src/main/resources/application.properties
+
+docker-compose up --build
 ```
 
-Then edit the file and update:
-- `jwt.secret`: Generate a secure random secret (use `openssl rand -base64 64`)
-- Email credentials (optional): Set `EMAIL_USERNAME` and `EMAIL_PASSWORD` environment variables
+- Frontend: http://localhost:5173
+- Backend API: http://localhost:8082
 
-#### Test Configuration
+### Option 2: Run locally
 
-Create `backend/src/test/resources/application-test.properties` from the template:
-
-```bash
-cp backend/src/test/resources/application-test.properties.template backend/src/test/resources/application-test.properties
-```
-
-### 3. Build and Run
-
-#### Using Maven
+**Backend**
 
 ```bash
 cd backend
-mvn clean install
-mvn spring-boot:run
+cp src/main/resources/application.properties.template src/main/resources/application.properties
+# edit application.properties and set a strong jwt.secret (e.g. openssl rand -base64 64)
+./mvnw spring-boot:run
 ```
 
-#### Using Docker Compose (when available)
+**Frontend**
 
 ```bash
-docker-compose up
+cd frontend
+cp .env.example .env      # VITE_API_URL=http://localhost:8082
+npm install
+npm run dev
 ```
 
-The backend will be available at `http://localhost:8082`
-
-### 4. Access H2 Console (Development)
-
-- URL: `http://localhost:8082/h2-console`
-- JDBC URL: `jdbc:h2:file:../data/ecommerce_db`
-- Username: `sa`
-- Password: (leave empty)
-
-## 🧪 Running Tests
+### Run the tests
 
 ```bash
 cd backend
-mvn test
+./mvnw test
 ```
 
-## 📁 Project Structure
+## API Endpoints
+
+| Area | Method and path | Access |
+|------|-----------------|--------|
+| Auth | `POST /api/auth/register`, `POST /api/auth/login` | Public |
+| Products | `GET /api/products`, `GET /api/products/{id}` | Public |
+| Cart | `GET /api/cart`, `POST /api/cart/items`, `PUT /api/cart/items/{itemId}` | User, Admin |
+| Orders | `POST /api/orders/checkout`, `GET /api/orders`, `GET /api/orders/{id}` | User, Admin |
+| User | `GET /api/user/dashboard`, `GET /api/user/profile/{email}` | User, Admin |
+| Admin | `GET /api/admin/users`, `DELETE /api/admin/users/{id}` | Admin |
+| Admin | `GET`, `POST`, `PUT`, `DELETE /api/admin/products` | Admin |
+| Admin | `GET /api/admin/orders` | Admin |
+
+## Project Structure
 
 ```
-EcommerceWebsite3-backend/
-├── backend/
-│   ├── src/
-│   │   ├── main/
-│   │   │   ├── java/com/ecommerce/
-│   │   │   │   ├── controller/     # REST API endpoints
-│   │   │   │   ├── dto/            # Data Transfer Objects
-│   │   │   │   ├── exception/      # Custom exceptions and handlers
-│   │   │   │   ├── model/          # JPA entities
-│   │   │   │   ├── repository/     # Data access layer
-│   │   │   │   ├── security/       # Security configuration
-│   │   │   │   └── service/        # Business logic
-│   │   │   └── resources/
-│   │   │       └── application.properties.template
-│   │   └── test/
-│   │       └── java/com/ecommerce/
-│   │           └── [tests]/        # Unit and integration tests
-│   └── pom.xml
-├── data/                           # H2 database files (gitignored)
-├── docker-compose.yml
-└── README.md
+├── backend/                 Spring Boot API
+│   └── src/main/java/com/ecommerce/app/
+│       ├── controller/      REST endpoints
+│       ├── service/         business logic
+│       ├── repository/      Spring Data JPA repositories
+│       ├── model/           JPA entities
+│       ├── dto/             request and response objects
+│       ├── security/        JWT and Spring Security configuration
+│       └── exception/       custom exceptions and handlers
+├── frontend/                React + TypeScript app
+│   └── src/
+│       ├── components/      Login, Dashboard, ShoppingCart, Checkout, OrderHistory, ...
+│       ├── context/         AuthContext, CartContext
+│       ├── services/        Axios API clients
+│       └── types/           TypeScript types
+└── docker-compose.yml
 ```
 
-## 🔐 Security Notes
+## Security Notes
 
-- **JWT Secret**: The `application.properties` file is gitignored and must be created from the template
-- **Default Credentials**: Change all default passwords in production
-- **H2 Console**: Disable in production (`spring.h2.console.enabled=false`)
-- **Email Credentials**: Use environment variables or secure secret management
+- `application.properties` is not tracked in git. Create it from the `.template` file and set your own `jwt.secret`.
+- The H2 console is for development only. Disable it in production (`spring.h2.console.enabled=false`).
+- Use environment variables or a secret manager for credentials in production.
 
-## 📝 API Endpoints
-
-### Authentication
-- `POST /api/auth/register` - Register new user
-- `POST /api/auth/login` - User login
-- `GET /api/auth/me` - Get current user
-
-### Products
-- `GET /api/products` - List all products
-- `GET /api/products/{id}` - Get product by ID
-- `GET /api/products/category/{category}` - Get products by category
-
-### Cart
-- `GET /api/cart` - Get user's cart
-- `POST /api/cart/items` - Add item to cart
-- `PUT /api/cart/items/{id}` - Update cart item quantity
-- `DELETE /api/cart/items/{id}` - Remove item from cart
-
-### Orders
-- `POST /api/orders/checkout` - Create order from cart
-- `GET /api/orders` - Get user's orders
-- `GET /api/orders/{id}` - Get order by ID
-
-### Admin
-- `GET /api/admin/orders` - Get all orders (Admin only)
-- `PUT /api/admin/orders/{id}/status` - Update order status (Admin only)
-
-## 🧑‍💻 Development
-
-### Test Coverage
-
-The project includes comprehensive test coverage:
-- Unit tests for services
-- Integration tests for controllers
-- Security configuration tests
-- Exception handling tests
-
-Current test count: **100+ tests**
-
-## 📄 License
+## License
 
 This project is for educational purposes.
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-## ⚠️ Important Notes
-
-- The `application.properties` file contains sensitive information and is NOT tracked in git
-- Always create this file from the `.template` file after cloning
-- Never commit files containing secrets, API keys, or passwords
-- Use environment variables for production deployments
